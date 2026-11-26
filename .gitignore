@@ -1,0 +1,19 @@
+# macOS e configurações locais de editores
+.DS_Store
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[co]
+.venv/
+venv/
+
+# Configuração local
+.env
+.env.*
+!.env.example
+
+# Saídas do tradutor e do CPU Emulator
+*.asm
+*.out

@@ -1,0 +1,40 @@
+class Parser:
+    def __init__(self, file_name):
+        
+        with open(file_name) as f:
+            self.comandos = []
+            for linha in f:
+                linha = linha.split("//")[0].strip()
+                if linha:
+                    self.comandos.append(linha.split())
+        
+        self.indice = -1
+
+    def has_more_commands(self):
+        return (self.indice + 1) < len(self.comandos)  
+
+    def advance(self):
+        self.indice += 1    
+
+    def command_type(self):
+        comando = self.comandos[self.indice]
+        if comando[0] == "push":
+            return "C_PUSH"
+        elif comando[0] == "add":
+            return "C_ARITHMETIC"
+        else:
+            raise ValueError(f"Comando não suportado: {comando[0]}")
+
+    def arg1(self):
+        comando = self.comandos[self.indice]
+        tipo = self.command_type()
+        if tipo == "C_ARITHMETIC":
+            return comando[0]
+        elif tipo == "C_PUSH":
+            return comando[1]
+
+
+    def arg2(self):
+        comando = self.comandos[self.indice]
+        if comando[0] == "push":
+            return int(comando[2])
