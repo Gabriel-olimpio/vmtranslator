@@ -1,3 +1,5 @@
+ARITHMETICS = {"add", "sub", "and", "or", "neg", "not", "eq", "lt", "gt"}
+
 class Parser:
     def __init__(self, file_name):
         
@@ -16,11 +18,12 @@ class Parser:
     def advance(self):
         self.indice += 1    
 
+
     def command_type(self):
         comando = self.comandos[self.indice]
         if comando[0] == "push":
             return "C_PUSH"
-        elif comando[0] == "add":
+        elif comando[0] in ARITHMETICS:
             return "C_ARITHMETIC"
         else:
             raise ValueError(f"Comando não suportado: {comando[0]}")
