@@ -16,6 +16,12 @@ COMPARACOES = {
     "gt": ("FALSE", "TRUE",  "JGT"),
 }
 
+SEGMENTOS = {
+    "local": "LCL",
+    "argument": "ARG",
+    "this": "THIS",
+    "that": "THAT",
+}
 class CodeWriter:
     def __init__(self, asm_path):
         self.arquivo = open(asm_path, "w")
@@ -27,17 +33,25 @@ class CodeWriter:
 
 
     def write_push(self, segmento, indice):
-        if segmento != "constant":
-            raise ValueError(f"Segmento não suportado {segmento}")
-        self._escrever([
-            f"@{indice}",
-            "D=A",
-            "@SP",
-            "A=M",
-            "M=D",
-            "@SP",
-            "M=M+1"
-        ])
+        self._escrever([f"// push {segmento} {indice}"])
+        
+        if segmento == "constant":
+            self._escrever([f"@{indice}", "D=A"])
+        elif segmento in SEGMENTOS:  
+            self._escrever([
+                f"@{indice}",
+                "D=A",
+                f"@{SEGMENTOS[segmento]}",
+                "A=D+M",
+                "D=M",
+            ])
+        elif segmento == "temp":
+            self._validar_temp(indice)
+            self._escrever([f"@{5 + indice}", "D=M"])
+        else: 
+            raise ValueError(f"Segmento não suportado: {segmento}")
+        
+        self._empilhar_d()
     
     def write_arithmetic(self, comando):
         self._escrever([f"// {comando}"])
@@ -63,9 +77,54 @@ class CodeWriter:
             raise ValueError(f"Comando não suportado: {comando}")
 
 
+    def write_pop(self, segmento, indice):
+        self._escrever([f"// pop {segmento} {indice}"])
+
+        if segmento in SEGMENTOS:
+            self._escrever([
+                f"@{indice}",
+                "D=A",
+                f"@{SEGMENTOS[segmento]}",
+                "D=D+M",
+                "@R13",
+                "M=D",
+                "@SP",
+                "AM=M-1",
+                "D=M",
+                "@R13",
+                "A=M",
+                "M=D",
+            ])
+
+        elif segmento == "temp":
+            self._validar_temp(indice)
+            self._escrever([
+                "@SP",
+                "AM=M-1",
+                "D=M",
+                f"@{5 + indice}",
+                "M=D",
+            ])
+        else:
+            raise ValueError(f"Segmento não suportado: {segmento}")
+
+
+    def _validar_temp(self, indice):
+        if not 0 <= indice <= 7:
+            raise ValueError(f"Indice de temp fora do intervalo 0-7: {indice}")
+
+
     def close(self):
         self.arquivo.close()
 
+    def _empilhar_d(self):
+        self._escrever([
+            "@SP",
+            "A=M",
+            "M=D",
+            "@SP",
+            "M=M+1",
+        ])
 
     def _comparacao(self, comando):
         n = self.contador

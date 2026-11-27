@@ -30,6 +30,8 @@ def main():
             w.write_push(p.arg1(), p.arg2())
         elif tipo == "C_ARITHMETIC":
             w.write_arithmetic(p.arg1())
+        elif tipo == "C_POP":
+            w.write_pop(p.arg1(), p.arg2())
 
     w.close()
 
