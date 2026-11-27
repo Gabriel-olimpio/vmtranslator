@@ -1,8 +1,38 @@
+import sys
+from pathlib import Path
+
+from codewriter import CodeWriter
 from parser import Parser
 
 
-p = Parser("/Users/gabriel.andre/Eng. Comp./2º Período/Compiladores/nand2tetris/projects/7/StackArithmetic/SimpleAdd/SimpleAdd.vm")
+def main():
 
-while p.has_more_commands():
-    p.advance()
-    print(p.command_type(), p.arg1())
+    if len(sys.argv) != 2:
+        print("uso: python main.py <arquivo.vm>")
+        sys.exit(1)
+    entrada = Path(sys.argv[1])
+
+    if entrada.suffix != ".vm":
+        print("Erro: o arquivo de entrada deve ser .vm")
+        sys.exit(1)
+
+    saida = entrada.with_suffix(".asm")
+
+
+    p = Parser(entrada)
+    w = CodeWriter(saida)
+
+    while p.has_more_commands():
+        p.advance()
+        tipo = p.command_type()
+
+        if tipo == "C_PUSH":
+            w.write_push(p.arg1(), p.arg2())
+        elif tipo == "C_ARITHMETIC":
+            w.write_arithmetic(p.arg1())
+
+    w.close()
+
+
+if __name__ == "__main__":
+    main()
