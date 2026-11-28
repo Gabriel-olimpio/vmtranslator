@@ -22,6 +22,9 @@ SEGMENTOS = {
     "this": "THIS",
     "that": "THAT",
 }
+
+POINTER = {0: "THIS", 1: "THAT"}
+
 class CodeWriter:
     def __init__(self, asm_path):
         self.arquivo = open(asm_path, "w")
@@ -48,6 +51,10 @@ class CodeWriter:
         elif segmento == "temp":
             self._validar_temp(indice)
             self._escrever([f"@{5 + indice}", "D=M"])
+
+        elif segmento == "pointer":
+            simbolo = self._simbolo_pointer(indice)
+            self._escrever([f"@{simbolo}", "D=M"])
         else: 
             raise ValueError(f"Segmento não suportado: {segmento}")
         
@@ -105,6 +112,15 @@ class CodeWriter:
                 f"@{5 + indice}",
                 "M=D",
             ])
+        elif segmento == "pointer":
+            simbolo = self._simbolo_pointer(indice)
+            self._escrever([
+                "@SP",
+                "AM=M-1",
+                "D=M",
+                f"@{simbolo}",
+                "M=D",
+                ])
         else:
             raise ValueError(f"Segmento não suportado: {segmento}")
 
@@ -202,3 +218,11 @@ class CodeWriter:
             "M=-1",
             f"({fim})",
         ])
+
+    def _simbolo_pointer(self, indice):
+        if indice not in POINTER:
+            raise ValueError(f"Indice de pointer deve ser 0 ou 1: {indice}")
+        return POINTER[indice]
+
+
+    
