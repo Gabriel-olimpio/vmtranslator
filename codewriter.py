@@ -29,12 +29,20 @@ class CodeWriter:
     def __init__(self, asm_path):
         self.arquivo = open(asm_path, "w")
         self.contador = 0
+        self.nome_arquivo = None 
 
     def _escrever(self, linhas):
          for linha in linhas:
               self.arquivo.write(linha + "\n")
 
+    def set_file_name(self, nome):
+        self.nome_arquivo = nome
 
+    def _simbolo_static(self, indice):
+        if self.nome_arquivo is None:
+            raise ValueError("set_file_name() deve ser chamado antes de static")
+        return f"{self.nome_arquivo}.{indice}"
+    
     def write_push(self, segmento, indice):
         self._escrever([f"// push {segmento} {indice}"])
         
@@ -54,6 +62,10 @@ class CodeWriter:
 
         elif segmento == "pointer":
             simbolo = self._simbolo_pointer(indice)
+            self._escrever([f"@{simbolo}", "D=M"])
+
+        elif segmento == "static":
+            simbolo = self._simbolo_static(indice)
             self._escrever([f"@{simbolo}", "D=M"])
         else: 
             raise ValueError(f"Segmento não suportado: {segmento}")
@@ -121,6 +133,15 @@ class CodeWriter:
                 f"@{simbolo}",
                 "M=D",
                 ])
+        elif segmento == "static":
+            simbolo = self._simbolo_static(indice)
+            self._escrever([
+                "@SP",
+                "AM=M-1",
+                "D=M",
+                f"@{simbolo}",
+                "M=D",
+            ])
         else:
             raise ValueError(f"Segmento não suportado: {segmento}")
 

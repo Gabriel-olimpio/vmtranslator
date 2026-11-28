@@ -21,6 +21,7 @@ def main():
 
     p = Parser(entrada)
     w = CodeWriter(saida)
+    w.set_file_name(entrada.stem)
 
     while p.has_more_commands():
         p.advance()
