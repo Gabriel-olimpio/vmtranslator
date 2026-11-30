@@ -42,6 +42,11 @@ class CodeWriter:
         if self.nome_arquivo is None:
             raise ValueError("set_file_name() deve ser chamado antes de static")
         return f"{self.nome_arquivo}.{indice}"
+
+    def _simbolo_rotulo(self, rotulo):
+        if self.nome_arquivo is None:
+            raise ValueError("set_file_name() deve ser chamado antes de usar rótulos")
+        return f"{self.nome_arquivo}${rotulo}"
     
     def write_push(self, segmento, indice):
         self._escrever([f"// push {segmento} {indice}"])
@@ -95,6 +100,28 @@ class CodeWriter:
         else:
             raise ValueError(f"Comando não suportado: {comando}")
 
+    def write_label(self, rotulo):
+        simbolo = self._simbolo_rotulo(rotulo)
+        self._escrever([f"// label {rotulo}", f"({simbolo})"])
+    
+    def write_goto(self, rotulo):
+        simbolo = self._simbolo_rotulo(rotulo)
+        self._escrever([
+            f"// goto {rotulo}",
+            f"@{simbolo}",
+            "0;JMP",
+        ])
+    
+    def write_if(self, rotulo):
+        simbolo = self._simbolo_rotulo(rotulo)
+        self._escrever([
+            f"// if-goto {rotulo}",
+            "@SP",
+            "AM=M-1",
+            "D=M",
+            f"@{simbolo}",
+            "D;JNE",
+        ])
 
     def write_pop(self, segmento, indice):
         self._escrever([f"// pop {segmento} {indice}"])

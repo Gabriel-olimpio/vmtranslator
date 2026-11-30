@@ -21,10 +21,17 @@ class Parser:
 
     def command_type(self):
         comando = self.comandos[self.indice]
+
         if comando[0] == "push":
             return "C_PUSH"
         elif comando[0] == "pop":
             return "C_POP"
+        elif comando[0] == "label":
+            return "C_LABEL"
+        elif comando[0] == "goto":
+            return "C_GOTO"
+        elif comando[0] == "if-goto":
+            return "C_IF"
         elif comando[0] in ARITHMETICS:
             return "C_ARITHMETIC"
         else:
@@ -35,7 +42,7 @@ class Parser:
         tipo = self.command_type()
         if tipo == "C_ARITHMETIC":
             return comando[0]
-        elif tipo in ("C_PUSH", "C_POP"):
+        elif tipo in ("C_PUSH", "C_POP", "C_LABEL", "C_GOTO", "C_IF"):
             return comando[1]
 
 
