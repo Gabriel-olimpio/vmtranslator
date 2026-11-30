@@ -5,23 +5,9 @@ from codewriter import CodeWriter
 from parser import Parser
 
 
-def main():
-
-    if len(sys.argv) != 2:
-        print("uso: python main.py <arquivo.vm>")
-        sys.exit(1)
-    entrada = Path(sys.argv[1])
-
-    if entrada.suffix != ".vm":
-        print("Erro: o arquivo de entrada deve ser .vm")
-        sys.exit(1)
-
-    saida = entrada.with_suffix(".asm")
-
-
-    p = Parser(entrada)
-    w = CodeWriter(saida)
+def traduzir_arquivo(entrada, w):
     w.set_file_name(entrada.stem)
+    p = Parser(entrada)
 
     while p.has_more_commands():
         p.advance()
@@ -45,6 +31,44 @@ def main():
             w.write_return()
         elif tipo == "C_CALL":
             w.write_call(p.arg1(), p.arg2())
+
+
+
+def main():
+
+    if len(sys.argv) != 2:
+        print("uso: python main.py <arquivo.vm>")
+        sys.exit(1)
+    
+    caminho = Path(sys.argv[1])
+
+    if caminho.is_dir():
+        arquivos = sorted(
+            arquivo
+            for arquivo in caminho.glob("*.vm")
+            if arquivo.is_file()
+        )
+        
+        if not arquivos:
+            print("erro: nenhum arquivo .vm na pasta")
+            sys.exit(1)
+        saida = caminho / f"{caminho.resolve().name}.asm"
+        com_bootstrap = any(a.name == "Sys.vm" for a in arquivos)
+    elif caminho.suffix == ".vm" and caminho.is_file():
+        arquivos = [caminho]
+        saida = caminho.with_suffix(".asm")
+        com_bootstrap = False
+    else: 
+        print("erro: a entrada tem que ser um arquivo .vm ou uma pasta")
+        sys.exit(1)
+
+    w = CodeWriter(saida)
+
+    if com_bootstrap:
+        w.write_init()
+
+    for arquivo in arquivos:
+        traduzir_arquivo(arquivo, w)
     
     w.close()
 

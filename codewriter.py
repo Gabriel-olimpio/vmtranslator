@@ -39,6 +39,9 @@ class CodeWriter:
 
     def set_file_name(self, nome):
         self.nome_arquivo = nome
+        self.funcao_atual = None
+
+
 
     def _simbolo_static(self, indice):
         if self.nome_arquivo is None:
@@ -53,9 +56,7 @@ class CodeWriter:
         return f"{self.nome_arquivo}${rotulo}"
 
     def _novo_rotulo_retorno(self):
-        base = self.funcao_atual or self.nome_arquivo
-        if base is None:
-            raise ValueError("set_file_name() deve ser chamado antes de call")
+        base = self.funcao_atual or self.nome_arquivo or "BOOTSRAP"
         rotulo = f"{base}$ret.{self.contador_ret}"
         self.contador_ret += 1
         return rotulo
@@ -89,6 +90,7 @@ class CodeWriter:
             raise ValueError(f"Segmento não suportado: {segmento}")
         
         self._empilhar_d()
+
     
     def write_arithmetic(self, comando):
         self._escrever([f"// {comando}"])
@@ -277,10 +279,21 @@ class CodeWriter:
             f"({rotulo_ret})",
         ])
 
+    def write_init(self):
+        self._escrever([
+            "// bootstrap",
+            "@256",
+            "D=A",
+            "@SP",
+            "M=D",
+        ])
+        self.write_call("Sys.init", 0)
+
+
     def _validar_temp(self, indice):
         if not 0 <= indice <= 7:
             raise ValueError(f"Indice de temp fora do intervalo 0-7: {indice}")
-
+    
 
     def close(self):
         self.arquivo.close()
