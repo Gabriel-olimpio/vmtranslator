@@ -34,6 +34,10 @@ class Parser:
             return "C_IF"
         elif comando[0] in ARITHMETICS:
             return "C_ARITHMETIC"
+        elif comando[0] == "function":
+            return "C_FUNCTION"
+        elif comando[0] == "return":
+            return "C_RETURN"
         else:
             raise ValueError(f"Comando não suportado: {comando[0]}")
 
@@ -42,12 +46,12 @@ class Parser:
         tipo = self.command_type()
         if tipo == "C_ARITHMETIC":
             return comando[0]
-        elif tipo in ("C_PUSH", "C_POP", "C_LABEL", "C_GOTO", "C_IF"):
+        elif tipo in ("C_PUSH", "C_POP", "C_LABEL", "C_GOTO", "C_IF", "C_FUNCTION"):
             return comando[1]
 
 
 
     def arg2(self):
         comando = self.comandos[self.indice]
-        if comando[0] in ("push", "pop"):
+        if comando[0] in ("push", "pop", "function"):
             return int(comando[2])

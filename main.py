@@ -39,6 +39,10 @@ def main():
             w.write_goto(p.arg1())
         elif tipo == "C_IF":
             w.write_if(p.arg1())
+        elif tipo == "C_FUNCTION":
+            w.write_function(p.arg1(), p.arg2())
+        elif tipo == "C_RETURN":
+            w.write_return()
     
     w.close()
 

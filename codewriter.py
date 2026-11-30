@@ -30,6 +30,7 @@ class CodeWriter:
         self.arquivo = open(asm_path, "w")
         self.contador = 0
         self.nome_arquivo = None 
+        self.funcao_atual = None
 
     def _escrever(self, linhas):
          for linha in linhas:
@@ -44,6 +45,8 @@ class CodeWriter:
         return f"{self.nome_arquivo}.{indice}"
 
     def _simbolo_rotulo(self, rotulo):
+        if self.funcao_atual is not None:
+            return f"{self.funcao_atual}${rotulo}"
         if self.nome_arquivo is None:
             raise ValueError("set_file_name() deve ser chamado antes de usar rótulos")
         return f"{self.nome_arquivo}${rotulo}"
@@ -172,6 +175,58 @@ class CodeWriter:
         else:
             raise ValueError(f"Segmento não suportado: {segmento}")
 
+    def write_function(self, nome, n_locais):
+        self.funcao_atual = nome
+        self._escrever([f"// function {nome} {n_locais}", f"({nome})"])
+
+        if n_locais > 0:
+            self._escrever(["D=0"])
+            for _ in range(n_locais):
+                self._empilhar_d()
+
+    def write_return(self):
+        self._escrever(["// return"])
+        # frame = LCL ; ret = RAM[frame - 5]
+        self._escrever([
+            "@LCL",
+            "D=M",
+            "@R13",
+            "M=D",          # R13 = frame
+            "@5",
+            "A=D-A",        # A = frame - 5
+            "D=M",
+            "@R14",
+            "M=D",          # R14 = endereço de retorno
+        ])
+        # RAM[ARG] = pop() ; SP = ARG + 1
+        self._escrever([
+            "@SP",
+            "AM=M-1",
+            "D=M",
+            "@ARG",
+            "A=M",
+            "M=D",
+            "@ARG",
+            "D=M+1",
+            "@SP",
+            "M=D",
+        ])
+        # restaura THAT, THIS, ARG, LCL a partir de frame - 1 ... frame - 4
+        for simbolo in ("THAT", "THIS", "ARG", "LCL"):
+            self._escrever([
+                "@R13",
+                "AM=M-1",   # R13 = R13 - 1 ; A = esse endereço
+                "D=M",
+                f"@{simbolo}",
+                "M=D",
+            ])
+        # goto ret
+        self._escrever([
+            "@R14",
+            "A=M",
+            "0;JMP",
+        ])
+
 
     def _validar_temp(self, indice):
         if not 0 <= indice <= 7:
@@ -271,6 +326,3 @@ class CodeWriter:
         if indice not in POINTER:
             raise ValueError(f"Indice de pointer deve ser 0 ou 1: {indice}")
         return POINTER[indice]
-
-
-    
