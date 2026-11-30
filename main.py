@@ -62,16 +62,24 @@ def main():
         print("erro: a entrada tem que ser um arquivo .vm ou uma pasta")
         sys.exit(1)
 
-    w = CodeWriter(saida)
 
-    if com_bootstrap:
-        w.write_init()
+    temporario = saida.with_suffix(".asm.tmp")
+    w = CodeWriter(temporario)
 
-    for arquivo in arquivos:
-        traduzir_arquivo(arquivo, w)
-    
-    w.close()
+    try:
+        if com_bootstrap:
+            w.write_init()
 
+        for arquivo in arquivos:
+            traduzir_arquivo(arquivo, w)
+
+        w.close()
+        temporario.replace(saida)
+
+    except Exception:
+        w.close()
+        temporario.unlink(missing_ok=True)
+        raise
 
 if __name__ == "__main__":
     main()
