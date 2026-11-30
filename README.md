@@ -10,10 +10,9 @@ O projeto recebe um arquivo `.vm` ou um diretório de arquivos `.vm` e gera um *
 
 | Integrante | Matrícula |
 | --- | --- |
-| **[Nome completo do integrante 1]** | **[Matrícula 1]** |
-| **[Nome completo do integrante 2]** | **[Matrícula 2]** |
+| **[Gabriel André Barreto Olimpio dos Santos]** | **[20260001301]** |
+| **[Hellen Neves Barbosa]** | **[20260001348]** |
 
-> **Antes da entrega:** preencher os nomes completos e as matrículas dos dois integrantes. Esses dados não foram confirmados para este repositório.
 
 ## Tecnologias
 
