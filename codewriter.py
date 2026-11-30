@@ -31,6 +31,7 @@ class CodeWriter:
         self.contador = 0
         self.nome_arquivo = None 
         self.funcao_atual = None
+        self.contador_ret = 0
 
     def _escrever(self, linhas):
          for linha in linhas:
@@ -50,6 +51,15 @@ class CodeWriter:
         if self.nome_arquivo is None:
             raise ValueError("set_file_name() deve ser chamado antes de usar rótulos")
         return f"{self.nome_arquivo}${rotulo}"
+
+    def _novo_rotulo_retorno(self):
+        base = self.funcao_atual or self.nome_arquivo
+        if base is None:
+            raise ValueError("set_file_name() deve ser chamado antes de call")
+        rotulo = f"{base}$ret.{self.contador_ret}"
+        self.contador_ret += 1
+        return rotulo
+
     
     def write_push(self, segmento, indice):
         self._escrever([f"// push {segmento} {indice}"])
@@ -227,6 +237,45 @@ class CodeWriter:
             "0;JMP",
         ])
 
+    def write_call(self, nome, n_args):
+        rotulo_ret = self._novo_rotulo_retorno()
+        self._escrever([f"// call {nome} {n_args}"])
+
+        # push endereco de retorno
+        self._escrever([f"@{rotulo_ret}", "D=A"])
+        self._empilhar_d()
+
+        #push LCL, ARG, THAT, THIS
+        for simbolo in ("LCL", "ARG", "THIS", "THAT"):
+            self._escrever([f"@{simbolo}", "D=M"])
+            self._empilhar_d()
+
+        # LCL = SP
+        self._escrever([
+            "@SP",
+            "D=M",
+            "@LCL",
+            "M=D",
+        ])
+
+        # ARG = SP - 5 - n_args
+        self._escrever([
+            "@SP",
+            "D=M",
+            f"@{5 + n_args}",
+            "D=D-A",
+            "@ARG",
+            "M=D",
+        ])
+
+        
+
+        # goto nome ; (rotulo_ret)
+        self._escrever([
+            f"@{nome}",
+            "0;JMP",
+            f"({rotulo_ret})",
+        ])
 
     def _validar_temp(self, indice):
         if not 0 <= indice <= 7:

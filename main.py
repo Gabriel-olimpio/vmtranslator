@@ -43,6 +43,8 @@ def main():
             w.write_function(p.arg1(), p.arg2())
         elif tipo == "C_RETURN":
             w.write_return()
+        elif tipo == "C_CALL":
+            w.write_call(p.arg1(), p.arg2())
     
     w.close()
 
