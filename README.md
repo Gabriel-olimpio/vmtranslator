@@ -10,8 +10,8 @@ O projeto recebe um arquivo `.vm` ou um diretório de arquivos `.vm` e gera um *
 
 | Integrante | Matrícula |
 | --- | --- |
-| **[Gabriel André Barreto Olimpio dos Santos]** | **[20260001301]** |
-| **[Hellen Neves Barbosa]** | **[20260001348]** |
+| **Gabriel André Barreto Olimpio dos Santos** | **20260001301** |
+| **Hellen Neves Barbosa** | **20260001348** |
 
 
 ## Tecnologias
