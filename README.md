@@ -5,6 +5,8 @@ Implementação em **Python** do tradutor da linguagem **VM** para **Assembly Ha
 O projeto recebe um arquivo `.vm` ou um diretório de arquivos `.vm` e gera um **único arquivo `.asm`** compatível com o **CPU Emulator** do nand2tetris. A implementação foi desenvolvida em duas etapas, preservando as funcionalidades da Parte 1 ao adicionar os comandos da Parte 2.
 
 > **Resultado da validação:** **11 de 11 testes oficiais aprovados** no CPU Emulator (5 do Project 07 e 6 do Project 08) e **19 testes automatizados em Python aprovados**. As capturas dos testes oficiais estão disponíveis em [`docs/evidencias/`](docs/evidencias/).
+>
+> Link do Vídeo demonstrativo: https://drive.google.com/file/d/1d6iCN9rb6CnDxHCAbnRqfEO243mks3or/view?usp=sharing
 
 ## Integrantes
 
